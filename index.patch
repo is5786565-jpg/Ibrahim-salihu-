@@ -1,0 +1,19 @@
+--- index.ts (live version 15)
++++ index.ts
+@@ imports @@
+ import { createClient } from "npm:@supabase/supabase-js@2";
++import { takeQuota } from "./quota.ts";
+@@ after "if (!question) return ..." @@
++    const asUser = createClient(supabaseUrl, cleanText(Deno.env.get("SUPABASE_ANON_KEY")), {
++      auth: { persistSession: false, autoRefreshToken: false },
++      global: { headers: { Authorization: `Bearer ${token}` } },
++    });
++    const quota = await takeQuota(asUser);
++    if (!quota.ok) return jsonResponse(quota.status, { success: false, error: quota.error });
+@@ database search @@
+       .eq("status", "verified")
++      .not("verified_at", "is", null)
++      .not("last_checked_at", "is", null)
+@@ success response @@
+       success: true,
++      remaining: quota.remaining,
