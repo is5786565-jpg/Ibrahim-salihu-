@@ -1,0 +1,132 @@
+diff --git a/netlify/functions/ask.mts b/netlify/functions/ask.mts
+index d0bc4a0..004cf94 100644
+--- a/netlify/functions/ask.mts
++++ b/netlify/functions/ask.mts
+@@ -2,7 +2,7 @@ import type { Config } from '@netlify/functions'
+ import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../../src/lib/config.ts'
+ import { fail, readJson, signedIn } from '../lib/server.ts'
+ 
+-// Applies the plan's daily limit, then passes the question to the existing GIG AI function in Supabase.
++// Passes the question to the existing GIG AI function in Supabase, which applies the plan's daily limit.
+ export default async (req: Request) => {
+   const me = await signedIn(req)
+   if (!me) return fail(401, 'Sign in to ask GIG AI.')
+@@ -10,10 +10,6 @@ export default async (req: Request) => {
+   if (typeof message !== 'string' || !message.trim()) return fail(400, 'Type a question for GIG AI.')
+   if (message.length > 8000) return fail(413, 'Your question is too long. Shorten it and try again.')
+ 
+-  const { data: quota, error } = await me.db.rpc('gig_use_ai_request')
+-  if (error) return fail(502, 'We could not check your daily AI limit. Try again.')
+-  if (!quota.allowed) return fail(429, `You have used all ${quota.daily_limit} AI requests for today.`)
+-
+   try {
+     const res = await fetch(`${SUPABASE_URL}/functions/v1/clever-responder`, {
+       method: 'POST',
+@@ -22,11 +18,12 @@ export default async (req: Request) => {
+       signal: AbortSignal.timeout(56000),
+     })
+     const data = await res.json()
++    if (res.status === 429) return fail(429, data.error)
+     if (!res.ok || !data.success) {
+       console.error('gig ai', res.status, data?.error ?? data?.message)
+       return fail(502, 'GIG AI could not answer just now. Try again later.')
+     }
+-    return Response.json({ reply: data.reply, sources: data.sourceLinks ?? [], remaining: quota.remaining })
++    return Response.json({ reply: data.reply, sources: data.sourceLinks ?? [], remaining: data.remaining })
+   } catch (err) {
+     console.error('gig ai', err)
+     return fail(504, 'GIG AI took too long. Try a shorter question.')
+diff --git a/src/pages/Discover.tsx b/src/pages/Discover.tsx
+index 53e3933..62a53cb 100644
+--- a/src/pages/Discover.tsx
++++ b/src/pages/Discover.tsx
+@@ -90,7 +90,7 @@ function AskPanel() {
+   const [params] = useSearchParams()
+   const asked = params.get('ask')
+   const [message, setMessage] = useState(asked ? `Find current opportunities with official links for: ${asked.slice(0, 500)}` : '')
+-  const [state, setState] = useState<{ busy?: boolean; error?: string; reply?: string; sources?: { title: string; url: string }[]; remaining?: number }>({})
++  const [state, setState] = useState<{ busy?: boolean; error?: string; reply?: string; sources?: { title: string; url: string; sourceType?: string }[]; remaining?: number }>({})
+   async function submit(e: FormEvent) {
+     e.preventDefault()
+     setState({ busy: true })
+@@ -112,9 +112,9 @@ function AskPanel() {
+       {state.error && <Notice tone="error">{state.error}</Notice>}
+       {state.reply && (
+         <section className="answer" aria-label="Answer">
+-          <Notice><b>Not verified by GIG WORLD.</b> This answer comes from a web search. Check every detail on the official website before you act.</Notice>
++          <Notice><b>This AI-written answer is not verified by GIG WORLD.</b> Each source below is labelled. Check every detail on the official website before you act.</Notice>
+           <Answer text={state.reply} />
+-          {!!state.sources?.length && <><h2>Web sources used</h2><ul>{state.sources.map((s) => safeUrl(s.url) && <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer nofollow">{s.title}</a></li>)}</ul></>}
++          {!!state.sources?.length && <><h2>Sources used</h2><ul>{state.sources.map((s) => safeUrl(s.url) && <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer nofollow">{s.title}</a> <b>{s.sourceType === 'gig_world_database' ? 'Verified database record' : 'Unverified web result'}</b></li>)}</ul></>}
+           {state.remaining !== undefined && <p className="count">{state.remaining} AI requests left today.</p>}
+         </section>
+       )}
+diff --git a/supabase/functions/clever-responder/index.patch b/supabase/functions/clever-responder/index.patch
+new file mode 100644
+index 0000000..afb7454
+--- /dev/null
++++ b/supabase/functions/clever-responder/index.patch
+@@ -0,0 +1,19 @@
++--- index.ts (live version 15)
+++++ index.ts
++@@ imports @@
++ import { createClient } from "npm:@supabase/supabase-js@2";
+++import { takeQuota } from "./quota.ts";
++@@ after "if (!question) return ..." @@
+++    const asUser = createClient(supabaseUrl, cleanText(Deno.env.get("SUPABASE_ANON_KEY")), {
+++      auth: { persistSession: false, autoRefreshToken: false },
+++      global: { headers: { Authorization: `Bearer ${token}` } },
+++    });
+++    const quota = await takeQuota(asUser);
+++    if (!quota.ok) return jsonResponse(quota.status, { success: false, error: quota.error });
++@@ database search @@
++       .eq("status", "verified")
+++      .not("verified_at", "is", null)
+++      .not("last_checked_at", "is", null)
++@@ success response @@
++       success: true,
+++      remaining: quota.remaining,
+diff --git a/supabase/functions/clever-responder/quota.ts b/supabase/functions/clever-responder/quota.ts
+new file mode 100644
+index 0000000..946f522
+--- /dev/null
++++ b/supabase/functions/clever-responder/quota.ts
+@@ -0,0 +1,9 @@
++// Counts one AI request as the signed-in person. Refuses if the count cannot be checked.
++type Client = { rpc: (name: string) => PromiseLike<{ data: any; error: unknown }> }
++
++export async function takeQuota(db: Client) {
++  const { data, error } = await db.rpc('gig_use_ai_request')
++  if (error || !data) return { ok: false as const, status: 503, error: 'We could not check your daily AI limit. Try again.' }
++  if (data.allowed !== true) return { ok: false as const, status: 429, error: `You have used all ${data.daily_limit} AI requests for today.` }
++  return { ok: true as const, remaining: data.remaining as number }
++}
+diff --git a/supabase/migrations/20261227_partner_review_fields.sql b/supabase/migrations/20261227_partner_review_fields.sql
+new file mode 100644
+index 0000000..1a8b627
+--- /dev/null
++++ b/supabase/migrations/20261227_partner_review_fields.sql
+@@ -0,0 +1,23 @@
++-- Partners cannot set their own review fields. Admin and server-side review functions can.
++create or replace function public.gig_guard_partner_review_fields()
++returns trigger language plpgsql set search_path to '' as $$
++begin
++  if current_user in ('anon','authenticated') and not coalesce(public.gig_is_admin(), false) then
++    if tg_op = 'INSERT' then
++      new.verification_status := 'pending';
++      new.verification_notes := null;
++      new.verified_at := null;
++      new.reviewed_by := null;
++    else
++      new.verification_status := old.verification_status;
++      new.verification_notes := old.verification_notes;
++      new.verified_at := old.verified_at;
++      new.reviewed_by := old.reviewed_by;
++    end if;
++  end if;
++  return new;
++end $$;
++
++create or replace trigger gig_partner_review_fields_guard
++before insert or update on public.partner_profiles
++for each row execute function public.gig_guard_partner_review_fields();
