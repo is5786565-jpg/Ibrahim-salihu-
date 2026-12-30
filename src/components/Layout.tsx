@@ -37,7 +37,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="top-actions">
             {ready && (user
               ? <Link className="button small ghost-light" to="/account">My account</Link>
-              : <><Link className="signin" to="/sign-in">Sign in</Link><Link className="button small gold" to="/sign-in?mode=join">Create account</Link></>)}
+              : <><Link className="signin" to="/sign-in">Sign in</Link><Link className="button small gold create-account" to="/sign-in?mode=join">Create account</Link></>)}
             <label className="language-control">
               <span className="sr-only">{translate('Language')}</span>
               <select aria-label={translate('Language')} value={language} onChange={(event) => setLanguage(event.target.value as Language)}>
@@ -49,7 +49,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </button>
           </div>
         </div>
-        {open && <nav id="menu" className="menu" aria-label={translate('Menu')}>{links}{!user && <NavLink to="/sign-in">Sign in</NavLink>}</nav>}
+        {open && <nav id="menu" className="menu" aria-label={translate('Menu')}>{links}{!user && <><NavLink to="/sign-in">Sign in</NavLink><NavLink to="/sign-in?mode=join">Create account</NavLink></>}</nav>}
       </header>
       <main id="main" tabIndex={-1}>{children}</main>
       <footer>

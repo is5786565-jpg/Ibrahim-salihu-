@@ -6,6 +6,7 @@ import { ago, deadlineText, errorText, formatDate, host, isStale, money, safeUrl
 import { useSession } from '../lib/session'
 import { supabase } from '../lib/supabase'
 import { KIND_LABEL, type Institution, type Opportunity, type Submission } from '../lib/types'
+import { useLanguage } from '../lib/i18n'
 
 export default function Admin() {
   usePageTitle('Admin')
@@ -89,6 +90,7 @@ const AI_STATUS: Record<Submission['ai_status'], string> = {
 }
 
 function ReviewItem({ item: s, reload, done }: { item: Submission; reload: () => void; done: (message: string) => void }) {
+  const { translate } = useLanguage()
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [checked, setChecked] = useState(false)
@@ -100,8 +102,8 @@ function ReviewItem({ item: s, reload, done }: { item: Submission; reload: () =>
     const { data, error } = await supabase.functions.invoke('clever-handler', { body: { submission_id: s.id } })
     if (error) {
       const detail = await (error as { context?: Response }).context?.json?.().catch(() => null)
-      setError(`AI check failed: ${detail?.error ?? errorText(error)}`)
-    } else if (!data?.success) setError(`AI check failed: ${data?.error ?? 'no result'}`)
+      setError(`${translate('AI check failed:')} ${detail?.error ?? errorText(error)}`)
+    } else if (!data?.success) setError(`${translate('AI check failed:')} ${data?.error ?? translate('No result')}`)
     setBusy('')
     reload()
   }

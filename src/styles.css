@@ -255,6 +255,7 @@ footer .safety { grid-column: 1 / -1; border-top: 1px solid var(--navy-line); pa
 
 @media (max-width: 900px) {
   .top-links, .signin { display: none; }
+  .top-actions .create-account { display: none; }
   .top > .wrap { justify-content: space-between; gap: .75rem; min-height: 60px; }
   .top-actions { gap: .4rem; }
   .menu-button { display: grid; }

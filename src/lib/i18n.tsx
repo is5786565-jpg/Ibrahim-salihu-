@@ -180,6 +180,22 @@ const translations: Record<Exclude<Language, 'en'>, Record<string, string>> = {
     'Note:': 'Bayani:', 'GIG WORLD home': 'GIG WORLD home',
     'Send for review': 'Aika don dubawa', 'Stop tracking': 'Dakatar da bibiyar',
     'Open the review queue': 'Buɗe jerin dubawa',
+    'Activity': 'Ayyuka', 'Answer': 'Amsa', 'Arabic': 'Larabci', 'Bachelor’s degree': 'Digirin farko',
+    'CV and SOP assistant': 'Mataimakin CV da wasiƙar dalili', 'Check failed': 'Binciken bai yi nasara ba',
+    'Diploma or certificate': 'Difloma ko takardar shaida',
+    'Doctorate': 'Digirin digirgir', 'Document': 'Takarda', 'English': 'Turanci',
+    'Evidence contradicts it': 'Hujjoji sun saba da shi', 'Evidence supports it': 'Hujjoji sun tabbatar da shi',
+    'French': 'Faransanci', 'Hidden, under review': 'An ɓoye, ana dubawa', 'Hausa': 'Hausa',
+    'Institution portal': 'Ƙofar cibiyoyi', 'Matches': 'Masu dacewa', 'Master’s degree': 'Digiri na biyu',
+    'Name not set': 'Ba a saita suna ba', 'Not enough evidence': 'Hujjoji ba su isa ba',
+    'Not run yet': 'Ba a gudanar ba tukuna', 'Other': 'Wani', 'Payments': 'Biyan kuɗi',
+    'Platform': 'Dandali', 'Reopen registration': 'Sake buɗe rajista', 'Registered': 'An yi rajista',
+    'Remove': 'Cire', 'Result': 'Sakamako', 'Secondary school': 'Makarantar sakandare',
+    'Team management': 'Gudanar da ƙungiya', 'Until': 'Har zuwa', 'User': 'Mai amfani',
+    'Users': 'Masu amfani', 'When': 'Yaushe', 'Withdraw verification': 'Janye tabbaci',
+    'AI check failed:': 'Binciken AI bai yi nasara ba:',
+    'No result': 'Babu sakamako',
+    'You have used all {limit} AI requests for today.': 'Ka yi amfani da duk buƙatun AI {limit} na yau.',
   },
   ar: {
     'Skip to content': 'انتقل إلى المحتوى', 'Main': 'القائمة الرئيسية', 'Menu': 'القائمة', 'Quick links': 'روابط سريعة',
@@ -343,6 +359,31 @@ const translations: Record<Exclude<Language, 'en'>, Record<string, string>> = {
     'Note:': 'ملاحظة:', 'GIG WORLD home': 'الصفحة الرئيسية لـ GIG WORLD',
     'Send for review': 'إرسال للمراجعة', 'Stop tracking': 'إيقاف المتابعة',
     'Open the review queue': 'فتح قائمة المراجعة',
+    'Activity': 'النشاط', 'Answer': 'الإجابة', 'Arabic': 'العربية', 'Bachelor’s degree': 'درجة البكالوريوس',
+    'CV and SOP assistant': 'مساعد السيرة الذاتية وخطاب الغرض', 'Check failed': 'فشل التحقق',
+    'Create an account': 'إنشاء حساب', 'Diploma or certificate': 'دبلوم أو شهادة',
+    'Doctorate': 'دكتوراه', 'Document': 'مستند', 'English': 'الإنجليزية',
+    'Evidence contradicts it': 'الأدلة تناقضها', 'Evidence supports it': 'الأدلة تؤيدها',
+    'French': 'الفرنسية', 'Hidden, under review': 'مخفية، قيد المراجعة', 'Hausa': 'الهوسا',
+    'Institution portal': 'بوابة المؤسسات', 'Matches': 'النتائج المطابقة', 'Master’s degree': 'درجة الماجستير',
+    'Name not set': 'لم يتم تحديد الاسم', 'Not enough evidence': 'الأدلة غير كافية',
+    'Not run yet': 'لم يُجرَ الفحص بعد', 'Other': 'أخرى', 'Payments': 'المدفوعات',
+    'Platform': 'المنصة', 'Reopen registration': 'إعادة فتح التسجيل', 'Registered': 'تاريخ التسجيل',
+    'Remove': 'إزالة', 'Result': 'النتيجة', 'Secondary school': 'المدرسة الثانوية',
+    'Team management': 'إدارة الفريق', 'Until': 'حتى', 'User': 'مستخدم',
+    'Users': 'المستخدمون', 'When': 'متى', 'Withdraw verification': 'سحب التحقق',
+    'AI check failed:': 'فشل فحص الذكاء الاصطناعي:',
+    'Invalid login credentials': 'بيانات تسجيل الدخول غير صالحة',
+    'Find jobs, scholarships, grants, training, internships and fellowships in any country, starting from Nigeria.': 'اعثر على وظائف ومنح دراسية ومنح وتمارين وفرص تدريب وزمالات في أي بلد، بدءًا من نيجيريا.',
+    'New submissions from verified institutions appear here.': 'ستظهر هنا الطلبات الجديدة المقدمة من المؤسسات المعتمدة.',
+    'Exchange rates are unavailable right now, so prices are shown in USD. Choose USD to pay.': 'أسعار الصرف غير متاحة الآن، لذا تُعرض الأسعار بالدولار الأمريكي. اختر USD للدفع.',
+    'Not available yet': 'غير متاح بعد',
+    'This listing was last checked more than a month ago. Confirm the details on the official page before you apply.': 'تم التحقق من هذه الفرصة آخر مرة قبل أكثر من شهر. تأكد من التفاصيل في الصفحة الرسمية قبل التقديم.',
+    'No verified institutions yet': 'لا توجد مؤسسات معتمدة حتى الآن',
+    'Add only what the official page says. The opportunity goes to the': 'أضف فقط ما ورد في الصفحة الرسمية. ستُرسل الفرصة إلى',
+    'What GIG AI should do': 'ما الذي ينبغي أن يفعله GIG AI',
+    'No result': 'لا توجد نتيجة',
+    'You have used all {limit} AI requests for today.': 'لقد استنفدت جميع طلبات الذكاء الاصطناعي البالغ عددها {limit} لهذا اليوم.',
   },
   fr: {
     'Skip to content': 'Aller au contenu', 'Main': 'Navigation principale', 'Menu': 'Menu', 'Quick links': 'Liens rapides',
@@ -510,6 +551,31 @@ const translations: Record<Exclude<Language, 'en'>, Record<string, string>> = {
     'Note:': 'Remarque :', 'GIG WORLD home': 'Accueil GIG WORLD',
     'Send for review': 'Envoyer pour vérification', 'Stop tracking': 'Arrêter le suivi',
     'Open the review queue': 'Ouvrir la file de vérification',
+    'Activity': 'Activité', 'Answer': 'Réponse', 'Arabic': 'Arabe', 'Bachelor’s degree': 'Licence',
+    'CV and SOP assistant': 'Assistant CV et lettre de motivation', 'Check failed': 'Échec de la vérification',
+    'Create an account': 'Créer un compte', 'Diploma or certificate': 'Diplôme ou certificat',
+    'Doctorate': 'Doctorat', 'Document': 'Document', 'English': 'Anglais',
+    'Evidence contradicts it': 'Les preuves la contredisent', 'Evidence supports it': 'Les preuves la confirment',
+    'French': 'Français', 'Hidden, under review': 'Masquée, en cours de vérification', 'Hausa': 'Haoussa',
+    'Institution portal': 'Portail des institutions', 'Matches': 'Correspondances', 'Master’s degree': 'Master',
+    'Name not set': 'Nom non défini', 'Not enough evidence': 'Preuves insuffisantes',
+    'Not run yet': 'Pas encore vérifié', 'Other': 'Autre', 'Payments': 'Paiements',
+    'Platform': 'Plateforme', 'Reopen registration': 'Rouvrir l’inscription', 'Registered': 'Inscrit le',
+    'Remove': 'Retirer', 'Result': 'Résultat', 'Secondary school': 'Enseignement secondaire',
+    'Team management': 'Gestion d’équipe', 'Until': 'Jusqu’au', 'User': 'Utilisateur',
+    'Users': 'Utilisateurs', 'When': 'Quand', 'Withdraw verification': 'Retirer la vérification',
+    'AI check failed:': 'Échec de la vérification par IA :',
+    'Invalid login credentials': 'Identifiants de connexion invalides',
+    'Find jobs, scholarships, grants, training, internships and fellowships in any country, starting from Nigeria.': 'Trouvez des emplois, bourses, subventions, formations, stages et programmes de recherche dans tous les pays, depuis le Nigeria.',
+    'New submissions from verified institutions appear here.': 'Les nouvelles propositions des institutions vérifiées apparaissent ici.',
+    'Exchange rates are unavailable right now, so prices are shown in USD. Choose USD to pay.': 'Les taux de change sont indisponibles pour le moment ; les prix sont donc affichés en USD. Choisissez USD pour payer.',
+    'Not available yet': 'Pas encore disponible',
+    'This listing was last checked more than a month ago. Confirm the details on the official page before you apply.': 'Cette offre a été vérifiée il y a plus d’un mois. Confirmez les informations sur la page officielle avant de postuler.',
+    'No verified institutions yet': 'Aucune institution vérifiée pour le moment',
+    'Add only what the official page says. The opportunity goes to the': 'Ajoutez uniquement les informations de la page officielle. L’offre sera envoyée à la',
+    'What GIG AI should do': 'Ce que GIG AI doit faire',
+    'No result': 'Aucun résultat',
+    'You have used all {limit} AI requests for today.': 'Vous avez utilisé vos {limit} demandes d’IA pour aujourd’hui.',
   },
 }
 
@@ -603,7 +669,9 @@ export function useLanguage() {
 
 export function translateText(text: string) {
   const language = typeof document === 'undefined' ? 'en' : document.documentElement.lang
-  return language !== 'en' && LANGUAGES.includes(language as Language)
-    ? translations[language as Exclude<Language, 'en'>][text] ?? text
-    : text
+  if (language === 'en' || !LANGUAGES.includes(language as Language)) return text
+  const dictionary = translations[language as Exclude<Language, 'en'>]
+  const quotaMessage = text.match(/^You have used all (\d+) AI requests for today\.$/)
+  if (quotaMessage) return dictionary['You have used all {limit} AI requests for today.'].replace('{limit}', quotaMessage[1])
+  return dictionary[text] ?? text
 }
