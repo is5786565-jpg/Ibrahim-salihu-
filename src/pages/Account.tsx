@@ -163,7 +163,8 @@ function MyPlanTab() {
     if (!reference) return
     if (cancelled) {
       setPaid({ tone: 'info', text: 'You left checkout, so your plan has not changed.' })
-      return setParams({}, { replace: true })
+      setParams({}, { replace: true })
+      return
     }
     let live = true
     setPaid({ tone: 'info', text: 'Confirming your payment with Flutterwave…' })

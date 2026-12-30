@@ -4,6 +4,7 @@ import { OpportunityRow } from '../components/OpportunityRow'
 import { Empty, Field, Icon, Loading, Notice, RequireSignIn } from '../components/ui'
 import { errorText, host, safeUrl, usePageTitle } from '../lib/format'
 import { api, supabase } from '../lib/supabase'
+import { useLanguage } from '../lib/i18n'
 import type { Opportunity } from '../lib/types'
 
 type Match = { item: Opportunity; reason: string }
@@ -27,13 +28,14 @@ export function Discover() {
 }
 
 function MatchPanel() {
+  const { language } = useLanguage()
   const [goal, setGoal] = useState('')
   const [state, setState] = useState<{ busy?: boolean; error?: string; matches?: Match[]; searched?: number; remaining?: number }>({})
   async function submit(e: FormEvent) {
     e.preventDefault()
     setState({ busy: true })
     try {
-      const res = await api<{ matches: { id: string; reason: string }[]; searched: number; remaining?: number }>('/api/match', { goal })
+      const res = await api<{ matches: { id: string; reason: string }[]; searched: number; remaining?: number }>('/api/match', { goal, language })
       const ids = res.matches.map((m) => m.id)
       const { data, error } = ids.length ? await supabase.from('opportunities').select('*').in('id', ids).eq('status', 'verified') : { data: [], error: null }
       if (error) throw error
@@ -87,13 +89,14 @@ function Answer({ text }: { text: string }) {
 }
 
 function AskPanel() {
+  const { language } = useLanguage()
   const [message, setMessage] = useState('')
   const [state, setState] = useState<{ busy?: boolean; error?: string; reply?: string; sources?: { title: string; url: string }[]; remaining?: number }>({})
   async function submit(e: FormEvent) {
     e.preventDefault()
     setState({ busy: true })
     try {
-      setState(await api('/api/ask', { message }))
+      setState(await api('/api/ask', { message, language }))
     } catch (err) {
       setState({ error: errorText(err) })
     }

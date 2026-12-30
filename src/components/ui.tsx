@@ -1,6 +1,7 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, useLocation } from 'react-router'
-import { COUNTRIES } from '../lib/format'
+import { COUNTRIES, COUNTRY_CODE_BY_NAME } from '../lib/format'
+import { useLanguage } from '../lib/i18n'
 import { useSession } from '../lib/session'
 
 const PATHS = {
@@ -61,12 +62,17 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 
 export function CountrySelect({ empty, ...props }: ComponentProps<'select'> & { empty: string }) {
+  const { language } = useLanguage()
+  const displayNames = new Intl.DisplayNames([language === 'ha' ? 'ha-NG' : language], { type: 'region' })
   const value = props.value ?? props.defaultValue
   return (
     <select {...props}>
       <option value="">{empty}</option>
       {typeof value === 'string' && value && !COUNTRIES.includes(value) && <option>{value}</option>}
-      {COUNTRIES.map((c) => <option key={c}>{c}</option>)}
+      {COUNTRIES.map((c) => {
+        const code = COUNTRY_CODE_BY_NAME.get(c)
+        return <option key={c} value={c}>{code ? displayNames.of(code) ?? c : c}</option>
+      })}
     </select>
   )
 }

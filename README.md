@@ -8,9 +8,7 @@ GIG WORLD is a React + TypeScript + Vite application for discovering opportuniti
 - `public/` — static assets served directly by Vite/Netlify.
 - `netlify/functions/` — Netlify serverless endpoints.
 - `netlify/lib/` — shared server-side helpers.
-- `supabase/functions/` — Supabase Edge Function source and supporting files.
-- `supabase/migrations/` — database migrations.
-- `docs/` — setup, architecture, deployment, security and AI-verification notes.
+- Root-level Markdown files — setup, architecture, deployment, security and AI-verification notes.
 
 ## Quick start
 
@@ -27,4 +25,8 @@ GIG WORLD is a React + TypeScript + Vite application for discovering opportuniti
 - Review database migrations and Edge Function patches before applying them to a live project.
 - A successful local build does not prove that production Supabase policies, Netlify environment variables or payment-provider settings are correct.
 
-See `docs/` for more details.
+## Languages
+
+The interface supports English, Hausa, Arabic and French. The language selector is in the site header; the selection is stored in the browser and the initial language follows a supported browser language when there is no saved selection. Arabic uses right-to-left page direction. GIG AI answers and match explanations use the currently selected language.
+
+See the root-level setup and security notes for more details.

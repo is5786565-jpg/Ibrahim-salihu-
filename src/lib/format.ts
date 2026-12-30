@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useLanguage, translateText } from './i18n'
 
-const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 const DAY = 86400000
 
 /** Plain dates such as deadlines are read as local days, so they never shift by a time zone. */
-export const formatDate = (value: string) => dateFormat.format(new Date(value.length === 10 ? `${value}T00:00:00` : value))
+export const formatDate = (value: string) => new Intl.DateTimeFormat(
+  document.documentElement.lang === 'ha' ? 'ha-NG' : document.documentElement.lang === 'en' ? 'en-GB' : document.documentElement.lang || 'en-GB',
+  { day: 'numeric', month: 'short', year: 'numeric' },
+).format(new Date(value.length === 10 ? `${value}T00:00:00` : value))
 
 const localDay = (value: string | Date) => {
   const d = typeof value === 'string' ? new Date(value.length === 10 ? `${value}T00:00:00` : value) : value
@@ -14,18 +17,20 @@ export const daysFromNow = (value: string) => Math.round((localDay(value) - loca
 
 export function ago(value: string) {
   const days = -daysFromNow(value)
-  return days <= 0 ? 'today' : days === 1 ? 'yesterday' : days < 31 ? `${days} days ago` : formatDate(value)
+  return days <= 0 ? translateText('today') : days === 1 ? translateText('yesterday') : days < 31
+    ? `${days} ${translateText(days === 1 ? 'day' : 'days')} ${translateText('ago')}`
+    : formatDate(value)
 }
 /** A listing nobody has re-checked for a month is flagged to readers and admins. */
 export const isStale = (value: string) => -daysFromNow(value) > 30
 
 export function deadlineText(value: string | null) {
-  if (!value) return 'No deadline stated'
+  if (!value) return translateText('No deadline stated')
   const days = daysFromNow(value)
-  if (days < 0) return `Closed ${formatDate(value)}`
-  if (days === 0) return 'Closes today'
-  if (days <= 14) return `Closes in ${days} ${days === 1 ? 'day' : 'days'}`
-  return `Closes ${formatDate(value)}`
+  if (days < 0) return `${translateText('Closed')} ${formatDate(value)}`
+  if (days === 0) return translateText('Closes today')
+  if (days <= 14) return `${translateText('Closes in')} ${days} ${translateText(days === 1 ? 'day' : 'days')}`
+  return `${translateText('Closes')} ${formatDate(value)}`
 }
 
 export const safeUrl = (url: string | null | undefined) => (url && /^https?:\/\//i.test(url) ? url : undefined)
@@ -37,10 +42,12 @@ export function host(url: string) {
   }
 }
 export const money = (amount: number, currency: string) =>
-  new Intl.NumberFormat('en', { style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: Number.isInteger(amount) ? 0 : 2 }).format(amount)
+  new Intl.NumberFormat(document.documentElement.lang === 'ha' ? 'ha-NG' : document.documentElement.lang || 'en', {
+    style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+  }).format(amount)
 
 export const today = () => new Date().toLocaleDateString('en-CA')
-export const errorText = (e: unknown) => (e instanceof Error ? e.message : (e as { message?: string })?.message) || 'Something went wrong. Try again.'
+export const errorText = (e: unknown) => translateText((e instanceof Error ? e.message : (e as { message?: string })?.message) || 'Something went wrong. Try again.')
 
 export function useAsync<T>(load: () => Promise<T>, deps: unknown[]) {
   const [state, setState] = useState<{ data?: T; error?: string; loading: boolean }>({ loading: true })
@@ -59,9 +66,15 @@ export function useAsync<T>(load: () => Promise<T>, deps: unknown[]) {
 }
 
 export function usePageTitle(title: string) {
-  useEffect(() => { document.title = title === 'GIG WORLD' ? 'GIG WORLD: verified opportunities worldwide' : `${title} | GIG WORLD` }, [title])
+  const { language, translate } = useLanguage()
+  useEffect(() => {
+    const localized = translate(title)
+    document.title = localized === 'GIG WORLD' ? 'GIG WORLD: verified opportunities worldwide' : `${localized} | GIG WORLD`
+  }, [title, language, translate])
 }
 
 const CODES = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AZ BA BB BD BE BF BG BH BI BJ BM BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PR PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW'
-const names = new Intl.DisplayNames(['en'], { type: 'region' })
-export const COUNTRIES = CODES.split(' ').map((c) => names.of(c) ?? c).sort((a, b) => a.localeCompare(b))
+export const COUNTRY_CODES = CODES.split(' ')
+export const COUNTRY_NAMES = new Intl.DisplayNames(['en'], { type: 'region' })
+export const COUNTRIES = COUNTRY_CODES.map((code) => COUNTRY_NAMES.of(code) ?? code).sort((a, b) => a.localeCompare(b))
+export const COUNTRY_CODE_BY_NAME = new Map(COUNTRY_CODES.map((code) => [COUNTRY_NAMES.of(code) ?? code, code]))
