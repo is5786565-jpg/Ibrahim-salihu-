@@ -28,7 +28,7 @@ export function Browse() {
   }, { replace: true })
 
   const [text, setText] = useState(q)
-  useEffect(() => setText(q), [q])
+  useEffect(() => { setText(q) }, [q])
   useEffect(() => {
     if (text.trim() === q) return
     const timer = setTimeout(() => set('q', text.trim()), 350)
