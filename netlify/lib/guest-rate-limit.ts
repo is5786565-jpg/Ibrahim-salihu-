@@ -4,6 +4,8 @@ export type GuestLimitResult =
 
 type Bucket = { day: string; count: number; minute: string; burst: number }
 
+// Temporary per-instance protection only: serverless instances do not share this state.
+// Replace with a durable shared limiter when its storage and cost are approved.
 const buckets = new Map<string, Bucket>()
 const GUEST_DAILY_LIMIT = 10
 const GUEST_BURST_LIMIT = 3

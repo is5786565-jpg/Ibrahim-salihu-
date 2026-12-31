@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { OpportunityRow } from '../components/OpportunityRow'
 import { Empty, Field, Icon, Loading, Notice } from '../components/ui'
 import { errorText, host, safeUrl, usePageTitle } from '../lib/format'
-import { LANGUAGES, readStoredLanguage, type LanguageCode } from '../lib/language'
+import { LANGUAGES, languageDirection, readStoredLanguage, type LanguageCode } from '../lib/language'
 import { api, supabase } from '../lib/supabase'
 import { useSession } from '../lib/session'
 import type { Opportunity } from '../lib/types'
@@ -68,7 +68,7 @@ function MatchPanel({ language }: { language: LanguageCode }) {
       {state.matches && (state.matches.length
         ? <section aria-label="Matches">
             <p className="count" role="status">{state.matches.length} of {state.searched} verified listings fit your goal{state.remaining !== undefined && `. ${state.remaining} AI requests left today.`}</p>
-            {state.matches.map(({ item, reason }) => <OpportunityRow key={item.id} item={item}><p className="reason">{reason}</p></OpportunityRow>)}
+            {state.matches.map(({ item, reason }) => <OpportunityRow key={item.id} item={item}><p className="reason" lang={language} dir={languageDirection(language)}>{reason}</p></OpportunityRow>)}
           </section>
         : state.searched === 0
           ? <Empty title="No verified opportunities to match yet">This did not use one of your daily AI requests. Try again once listings are published.</Empty>
@@ -78,7 +78,7 @@ function MatchPanel({ language }: { language: LanguageCode }) {
 }
 
 /** Shows links and bold text from an answer without ever inserting it as HTML. */
-function Answer({ text }: { text: string }) {
+function Answer({ text, language }: { text: string; language: LanguageCode }) {
   const inline = (line: string) => line.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s)<>\]]+)/g).map((part, i) => {
     if (part.startsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>
     const link = part.match(/^\[([^\]]+)\]\((.+)\)$/)
@@ -87,7 +87,7 @@ function Answer({ text }: { text: string }) {
     return part
   })
   return (
-    <div className="prose">
+    <div className="prose" lang={language} dir={languageDirection(language)}>
       {text.split('\n').filter((l) => l.trim()).map((line, i) => {
         const heading = line.match(/^#{1,6}\s+(.*)/)
         const bullet = line.match(/^\s*(?:[*-]|\d+\.)\s+(.*)/)
@@ -122,7 +122,7 @@ function AskPanel({ language }: { language: LanguageCode }) {
       {state.reply && (
         <section className="answer" aria-label="Answer">
           <Notice><b>Not verified by GIG WORLD.</b> This answer comes from a web search. Check every detail on the official website before you act.</Notice>
-          <Answer text={state.reply} />
+          <Answer text={state.reply} language={language} />
           {!!state.sources?.length && <><h2>Web sources used</h2><ul>{state.sources.map((s) => safeUrl(s.url) && <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer nofollow">{s.title}</a></li>)}</ul></>}
           {state.remaining !== undefined && <p className="count">{state.remaining} AI requests left today.</p>}
         </section>
