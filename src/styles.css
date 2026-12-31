@@ -151,6 +151,8 @@ fieldset { border: 0; display: flex; flex-wrap: wrap; gap: 0 1.4rem; }
 .segmented { display: inline-flex; padding: 4px; background: var(--wash); border-radius: 10px; }
 .segmented button { border: 0; background: none; border-radius: 7px; min-height: 42px; padding: .35rem 1.1rem; }
 .segmented button[aria-pressed=true] { background: var(--navy); color: #fff; }
+.language-select { display: block; margin: 1rem 0 .35rem; font-weight: 650; }
+#gig-language { max-width: 220px; }
 
 .back { display: inline-block; padding-block: .5rem; margin-bottom: 1rem; }
 .detail h1 { margin-block: .4rem; max-width: 24ch; }

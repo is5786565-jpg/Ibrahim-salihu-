@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { OpportunityRow } from '../components/OpportunityRow'
-import { Empty, Field, Icon, Loading, Notice, RequireSignIn } from '../components/ui'
+import { Empty, Field, Icon, Loading, Notice } from '../components/ui'
 import { errorText, host, safeUrl, usePageTitle } from '../lib/format'
+import { LANGUAGES, readStoredLanguage, type LanguageCode } from '../lib/language'
 import { api, supabase } from '../lib/supabase'
+import { useSession } from '../lib/session'
 import type { Opportunity } from '../lib/types'
 
 type Match = { item: Opportunity; reason: string }
@@ -11,29 +13,38 @@ type Match = { item: Opportunity; reason: string }
 export function Discover() {
   usePageTitle('AI discovery')
   const [mode, setMode] = useState<'match' | 'ask'>('match')
+  const [language, setLanguage] = useState<LanguageCode>(readStoredLanguage)
+  const { user } = useSession()
+  function chooseLanguage(code: LanguageCode) {
+    setLanguage(code)
+    localStorage.setItem('gig_language', code)
+  }
   return (
-    <RequireSignIn>
-      <div className="wrap page narrow">
-        <h1>AI discovery</h1>
+    <div className="wrap page narrow">
+      <h1>AI discovery</h1>
+      {!user && <Notice>Basic GIG AI is available without signing in. <Link to="/sign-in">Sign in</Link> only for saved history and account features.</Notice>}
+      <label className="language-select" htmlFor="gig-language">Response language</label>
+      <select id="gig-language" value={language} onChange={(e) => chooseLanguage(e.target.value as LanguageCode)}>
+        {LANGUAGES.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}
+      </select>
         <div className="segmented" role="group" aria-label="What GIG AI should do">
           <button aria-pressed={mode === 'match'} onClick={() => setMode('match')}>Match verified listings</button>
           <button aria-pressed={mode === 'ask'} onClick={() => setMode('ask')}>Research a question</button>
         </div>
-        <div hidden={mode !== 'match'}><MatchPanel /></div>
-        <div hidden={mode !== 'ask'}><AskPanel /></div>
-      </div>
-    </RequireSignIn>
+        <div hidden={mode !== 'match'}><MatchPanel language={language} /></div>
+        <div hidden={mode !== 'ask'}><AskPanel language={language} /></div>
+    </div>
   )
 }
 
-function MatchPanel() {
+function MatchPanel({ language }: { language: LanguageCode }) {
   const [goal, setGoal] = useState('')
   const [state, setState] = useState<{ busy?: boolean; error?: string; matches?: Match[]; searched?: number; remaining?: number }>({})
   async function submit(e: FormEvent) {
     e.preventDefault()
     setState({ busy: true })
     try {
-      const res = await api<{ matches: { id: string; reason: string }[]; searched: number; remaining?: number }>('/api/match', { goal })
+      const res = await api<{ matches: { id: string; reason: string }[]; searched: number; remaining?: number }>('/api/match', { goal, language })
       const ids = res.matches.map((m) => m.id)
       const { data, error } = ids.length ? await supabase.from('opportunities').select('*').in('id', ids).eq('status', 'verified') : { data: [], error: null }
       if (error) throw error
@@ -86,14 +97,14 @@ function Answer({ text }: { text: string }) {
   )
 }
 
-function AskPanel() {
+function AskPanel({ language }: { language: LanguageCode }) {
   const [message, setMessage] = useState('')
   const [state, setState] = useState<{ busy?: boolean; error?: string; reply?: string; sources?: { title: string; url: string }[]; remaining?: number }>({})
   async function submit(e: FormEvent) {
     e.preventDefault()
     setState({ busy: true })
     try {
-      setState(await api('/api/ask', { message }))
+      setState(await api('/api/ask', { message, language }))
     } catch (err) {
       setState({ error: errorText(err) })
     }

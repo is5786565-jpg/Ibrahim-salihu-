@@ -18,6 +18,10 @@ export async function signedIn(req: Request) {
   return { db, user: data.user, token }
 }
 
+export function publicDb() {
+  return createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: noSession })
+}
+
 /** Full-access client. Used only to record payments. */
 export function paymentsDb() {
   const key = process.env.SUPABASE_SECRET_KEY
