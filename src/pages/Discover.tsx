@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { OpportunityRow } from '../components/OpportunityRow'
-import { Empty, Field, Icon, Loading, Notice, RequireSignIn } from '../components/ui'
+import { Empty, Field, Icon, Loading, Notice } from '../components/ui'
 import { errorText, host, safeUrl, usePageTitle } from '../lib/format'
+import { LANGUAGES, languageDirection, readStoredLanguage, type LanguageCode } from '../lib/language'
 import { api, supabase } from '../lib/supabase'
+import { useSession } from '../lib/session'
 import type { Opportunity } from '../lib/types'
 
 type Match = { item: Opportunity; reason: string }
@@ -11,29 +13,38 @@ type Match = { item: Opportunity; reason: string }
 export function Discover() {
   usePageTitle('AI discovery')
   const [mode, setMode] = useState<'match' | 'ask'>('match')
+  const [language, setLanguage] = useState<LanguageCode>(readStoredLanguage)
+  const { user } = useSession()
+  function chooseLanguage(code: LanguageCode) {
+    setLanguage(code)
+    localStorage.setItem('gig_language', code)
+  }
   return (
-    <RequireSignIn>
-      <div className="wrap page narrow">
-        <h1>AI discovery</h1>
+    <div className="wrap page narrow">
+      <h1>AI discovery</h1>
+      {!user && <Notice>Basic GIG AI is available without signing in. <Link to="/sign-in">Sign in</Link> only for saved history and account features.</Notice>}
+      <label className="language-select" htmlFor="gig-language">Response language</label>
+      <select id="gig-language" value={language} onChange={(e) => chooseLanguage(e.target.value as LanguageCode)}>
+        {LANGUAGES.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}
+      </select>
         <div className="segmented" role="group" aria-label="What GIG AI should do">
           <button aria-pressed={mode === 'match'} onClick={() => setMode('match')}>Match verified listings</button>
           <button aria-pressed={mode === 'ask'} onClick={() => setMode('ask')}>Research a question</button>
         </div>
-        <div hidden={mode !== 'match'}><MatchPanel /></div>
-        <div hidden={mode !== 'ask'}><AskPanel /></div>
-      </div>
-    </RequireSignIn>
+        <div hidden={mode !== 'match'}><MatchPanel language={language} /></div>
+        <div hidden={mode !== 'ask'}><AskPanel language={language} /></div>
+    </div>
   )
 }
 
-function MatchPanel() {
+function MatchPanel({ language }: { language: LanguageCode }) {
   const [goal, setGoal] = useState('')
   const [state, setState] = useState<{ busy?: boolean; error?: string; matches?: Match[]; searched?: number; remaining?: number }>({})
   async function submit(e: FormEvent) {
     e.preventDefault()
     setState({ busy: true })
     try {
-      const res = await api<{ matches: { id: string; reason: string }[]; searched: number; remaining?: number }>('/api/match', { goal })
+      const res = await api<{ matches: { id: string; reason: string }[]; searched: number; remaining?: number }>('/api/match', { goal, language })
       const ids = res.matches.map((m) => m.id)
       const { data, error } = ids.length ? await supabase.from('opportunities').select('*').in('id', ids).eq('status', 'verified') : { data: [], error: null }
       if (error) throw error
@@ -57,7 +68,7 @@ function MatchPanel() {
       {state.matches && (state.matches.length
         ? <section aria-label="Matches">
             <p className="count" role="status">{state.matches.length} of {state.searched} verified listings fit your goal{state.remaining !== undefined && `. ${state.remaining} AI requests left today.`}</p>
-            {state.matches.map(({ item, reason }) => <OpportunityRow key={item.id} item={item}><p className="reason">{reason}</p></OpportunityRow>)}
+            {state.matches.map(({ item, reason }) => <OpportunityRow key={item.id} item={item}><p className="reason" lang={language} dir={languageDirection(language)}>{reason}</p></OpportunityRow>)}
           </section>
         : state.searched === 0
           ? <Empty title="No verified opportunities to match yet">This did not use one of your daily AI requests. Try again once listings are published.</Empty>
@@ -67,7 +78,7 @@ function MatchPanel() {
 }
 
 /** Shows links and bold text from an answer without ever inserting it as HTML. */
-function Answer({ text }: { text: string }) {
+function Answer({ text, language }: { text: string; language: LanguageCode }) {
   const inline = (line: string) => line.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s)<>\]]+)/g).map((part, i) => {
     if (part.startsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>
     const link = part.match(/^\[([^\]]+)\]\((.+)\)$/)
@@ -76,7 +87,7 @@ function Answer({ text }: { text: string }) {
     return part
   })
   return (
-    <div className="prose">
+    <div className="prose" lang={language} dir={languageDirection(language)}>
       {text.split('\n').filter((l) => l.trim()).map((line, i) => {
         const heading = line.match(/^#{1,6}\s+(.*)/)
         const bullet = line.match(/^\s*(?:[*-]|\d+\.)\s+(.*)/)
@@ -86,14 +97,14 @@ function Answer({ text }: { text: string }) {
   )
 }
 
-function AskPanel() {
+function AskPanel({ language }: { language: LanguageCode }) {
   const [message, setMessage] = useState('')
   const [state, setState] = useState<{ busy?: boolean; error?: string; reply?: string; sources?: { title: string; url: string }[]; remaining?: number }>({})
   async function submit(e: FormEvent) {
     e.preventDefault()
     setState({ busy: true })
     try {
-      setState(await api('/api/ask', { message }))
+      setState(await api('/api/ask', { message, language }))
     } catch (err) {
       setState({ error: errorText(err) })
     }
@@ -111,7 +122,7 @@ function AskPanel() {
       {state.reply && (
         <section className="answer" aria-label="Answer">
           <Notice><b>Not verified by GIG WORLD.</b> This answer comes from a web search. Check every detail on the official website before you act.</Notice>
-          <Answer text={state.reply} />
+          <Answer text={state.reply} language={language} />
           {!!state.sources?.length && <><h2>Web sources used</h2><ul>{state.sources.map((s) => safeUrl(s.url) && <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer nofollow">{s.title}</a></li>)}</ul></>}
           {state.remaining !== undefined && <p className="count">{state.remaining} AI requests left today.</p>}
         </section>
