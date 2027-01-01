@@ -14,7 +14,9 @@ export function Layout({ children }: { children: ReactNode }) {
   const { user, isAdmin, ready } = useSession()
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
-  useEffect(() => setOpen(false), [pathname])
+  useEffect(() => {
+    setOpen(false)
+  }, [pathname])
 
   const links = (
     <>

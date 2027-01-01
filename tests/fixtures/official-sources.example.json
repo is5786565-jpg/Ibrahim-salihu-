@@ -1,0 +1,59 @@
+{
+  "notice": "SYNTHETIC TEST CONFIGURATION ONLY. All hosts use the reserved .example domain, and every source is disabled. Never copy these entries into a live registry.",
+  "sources": [
+    {
+      "id": "test-rss-university",
+      "name": "Example University opportunities feed",
+      "organization": "Example University",
+      "homepageUrl": "https://university.example",
+      "endpointUrl": "https://university.example/opportunities.rss",
+      "adapter": "rss",
+      "officialHosts": ["university.example"],
+      "kind": "scholarship",
+      "country": null,
+      "enabled": false,
+      "accessReviewedAt": "2026-12-01T00:00:00.000Z",
+      "accessReviewNote": "TEST ONLY. Reserved .example host; no live source or access review."
+    },
+    {
+      "id": "test-json-grants",
+      "name": "Example Grants API",
+      "organization": "Example Grants Agency",
+      "homepageUrl": "https://grants.example",
+      "endpointUrl": "https://grants.example/api/v1/opportunities",
+      "adapter": "json_api",
+      "officialHosts": ["grants.example"],
+      "applicationHosts": ["apply.grants.example"],
+      "country": null,
+      "enabled": false,
+      "accessReviewedAt": "2026-12-01T00:00:00.000Z",
+      "accessReviewNote": "TEST ONLY. Reserved .example host; no live source or access review.",
+      "jsonApiMapping": {
+        "items": "data.items",
+        "title": "title",
+        "opportunityUrl": "details.url",
+        "applicationUrl": "application.url",
+        "description": "details.summary",
+        "eligibility": "eligibility",
+        "requiredDocuments": "documents",
+        "applicationSteps": "steps",
+        "deadline": "application.deadline"
+      }
+    },
+    {
+      "id": "test-jsonld-employer",
+      "name": "Example Employer structured opportunities",
+      "organization": "Example Employer",
+      "homepageUrl": "https://employer.example",
+      "endpointUrl": "https://employer.example/careers",
+      "adapter": "json_ld",
+      "officialHosts": ["employer.example"],
+      "kind": "job",
+      "country": "Worldwide",
+      "enabled": false,
+      "accessReviewedAt": "2026-12-01T00:00:00.000Z",
+      "accessReviewNote": "TEST ONLY. Reserved .example host; no live source or access review.",
+      "structuredTypes": ["JobPosting"]
+    }
+  ]
+}
