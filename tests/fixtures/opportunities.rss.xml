@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Example University Opportunity Feed</title>
+    <item>
+      <title>Global Research Scholarship</title>
+      <link>https://university.example/scholarships/global-research?utm_source=feed</link>
+      <description><![CDATA[Support for international postgraduate research applicants.]]></description>
+      <pubDate>Tue, 30 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

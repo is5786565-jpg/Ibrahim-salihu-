@@ -1,0 +1,20 @@
+{
+  "data": {
+    "items": [
+      {
+        "title": "Regional Climate Grant",
+        "details": {
+          "url": "https://grants.example/opportunities/climate",
+          "summary": "Grant program for community climate research."
+        },
+        "application": {
+          "url": "https://apply.grants.example/forms/climate",
+          "deadline": "2027-04-15"
+        },
+        "eligibility": "Registered nonprofit organizations.",
+        "documents": ["Project proposal", "Organization registration"],
+        "steps": ["Complete the official form", "Attach the proposal"]
+      }
+    ]
+  }
+}

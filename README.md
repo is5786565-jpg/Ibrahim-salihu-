@@ -18,7 +18,8 @@ GIG WORLD is a React + TypeScript + Vite application for discovering opportuniti
 2. Run `npm ci` to install the exact locked dependencies.
 3. Review `docs/SETUP.md` and configure the required secrets in the appropriate hosting platform.
 4. Run `npm run dev` for local development.
-5. Run `npm run build` before deploying.
+5. Run `npm test` for the database-independent opportunity-discovery tests.
+6. Run `npm run build` before deploying.
 
 ## Important safety notes
 
@@ -28,3 +29,5 @@ GIG WORLD is a React + TypeScript + Vite application for discovering opportuniti
 - A successful local build does not prove that production Supabase policies, Netlify environment variables or payment-provider settings are correct.
 
 See `docs/` for more details.
+
+See [`OPPORTUNITY-DISCOVERY.md`](OPPORTUNITY-DISCOVERY.md) for the current discovery adapters, safety boundaries, and schema-dependent activation steps.

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { OpportunityRow } from '../components/OpportunityRow'
 import { CountrySelect, Empty, Failed, Loading } from '../components/ui'
-import { useAsync, usePageTitle } from '../lib/format'
+import { today, useAsync, usePageTitle } from '../lib/format'
 import { supabase } from '../lib/supabase'
 import { KIND_PLURAL, KINDS, type Opportunity } from '../lib/types'
 
@@ -28,7 +28,9 @@ export function Browse() {
   }, { replace: true })
 
   const [text, setText] = useState(q)
-  useEffect(() => setText(q), [q])
+  useEffect(() => {
+    setText(q)
+  }, [q])
   useEffect(() => {
     if (text.trim() === q) return
     const timer = setTimeout(() => set('q', text.trim()), 350)
@@ -38,6 +40,7 @@ export function Browse() {
   const result = useAsync(async () => {
     let request = supabase.from('opportunities').select('*', { count: 'exact' }).eq('status', 'verified')
       .not('last_checked_at', 'is', null).not('verified_at', 'is', null)
+      .or(`deadline.is.null,deadline.gte.${today()}`)
     if (kind) request = request.eq('kind', kind)
     if (country) request = request.eq('country', country)
     if (remote) request = request.eq('remote_allowed', true)
@@ -56,7 +59,7 @@ export function Browse() {
     <div className="wrap page">
       <h1>Verified opportunities</h1>
       <div className="filters" role="search">
-        <input type="search" aria-label="Search" placeholder="Role, course or organisation" value={text} onChange={(e) => setText(e.target.value)} />
+        <input type="search" aria-label="Search" placeholder="Title, organisation, skills or keyword" value={text} onChange={(e) => setText(e.target.value)} />
         <select aria-label="Type" value={kind} onChange={(e) => set('kind', e.target.value)}>
           <option value="">All types</option>
           {KINDS.map((k) => <option key={k} value={k}>{KIND_PLURAL[k]}</option>)}

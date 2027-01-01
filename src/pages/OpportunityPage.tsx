@@ -43,12 +43,17 @@ export function OpportunityPage() {
         <div className="prose">
           <h2>About</h2><p>{o.description || 'The listing does not include a description. See the official page.'}</p>
           <h2>Who can apply</h2><p>{o.eligibility || 'Eligibility is not stated in this listing. Check the official page.'}</p>
+          <h2>Age and education requirements</h2><p>Not recorded in this listing. Check the official page before applying.</p>
+          <h2>Required documents</h2><p>Not recorded in this listing. Do not assume documents that are not listed by the provider.</p>
+          <h2>Application steps</h2><p>Not recorded in this listing. Review the official page for the provider's current instructions.</p>
+          <h2>Funding and benefits</h2>
+          <p>Funding not confirmed. This listing does not provide verified coverage details for tuition, accommodation, food, a stipend, travel, visa support or other benefits.</p>
           {o.verification_notes && <><h2>Verification note</h2><p>{o.verification_notes}</p></>}
         </div>
         <aside className="apply">
           <p className="deadline-big">{deadlineText(o.deadline)}</p>
           {o.deadline && <p>{formatDate(o.deadline)}. Confirm the closing time on the official page.</p>}
-          {official && <a className="button" href={official} target="_blank" rel="noopener noreferrer">Open official page<Icon name="out" size={17} /></a>}
+          {official && <a className="button" href={official} target="_blank" rel="noopener noreferrer">Open official opportunity page<Icon name="out" size={17} /></a>}
           <SaveButton item={o} wide />
           {user && (track.done ? <Link className="button outline" to="/account/applications">View my applications</Link> : <button className="button outline" onClick={startTracking}>Track my application</button>)}
           {track.error && <Notice tone="error">{track.error}</Notice>}

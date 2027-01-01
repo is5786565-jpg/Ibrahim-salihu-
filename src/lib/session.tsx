@@ -27,7 +27,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const id = user?.id
   useEffect(() => {
-    if (!id) return setExtra(null)
+    if (!id) {
+      setExtra(null)
+      return
+    }
     let live = true
     Promise.all([supabase.rpc('gig_is_admin'), supabase.from('saved_opportunities').select('opportunity_id')]).then(([admin, saved]) => {
       if (live) setExtra({ id, isAdmin: admin.data === true, saved: new Set((saved.data ?? []).map((r) => r.opportunity_id as string)) })
